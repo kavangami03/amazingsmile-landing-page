@@ -14,9 +14,22 @@ import { practice } from "./site";
 
 const phone = practice.phone.display;
 
+/**
+ * Price-led hero, laid out like the Hampton Family Dental new-patient page (client request,
+ * 9 Dec 2026) with Amazing Smiles’ own offer and facts.
+ */
 export const hero = {
   eyebrow: "New patients · Bensalem, PA",
-  title: { offer: OFFER.name, includes: OFFER.includesShort },
+  title: { offer: "New Patient Special:", price: `$${OFFER.price}` },
+  pill: "Exam, X-rays & cleaning in one visit.",
+  formLead: "We’ll call you to pick a time. New patients are usually seen within a week.",
+  /** Under the form: what the visit includes (confirmed facts only) */
+  included: [
+    "A full new-patient exam with Dr. Dudhat",
+    "Digital X-rays",
+    "A cleaning with our team",
+    "A plan with prices before any treatment",
+  ],
   lead: "For new patients without dental insurance. See Dr. Keyur Dudhat and get a plan with prices before any treatment. Nothing extra is done without your OK.",
   insuranceNote: "Have dental insurance? We’re in-network with many PPO plans.",
   insuranceLink: "See how it works.",
@@ -125,16 +138,28 @@ export const comfort = {
   ],
 };
 
+/** "Cost & coverage", laid out like the Hampton page (logos, "not listed" bar, 3 cards). */
 export const insurance = {
-  title: "With insurance or without, here’s how paying works",
+  eyebrow: "Cost & coverage",
+  title: "In-network with many PPO plans",
+  lead: "Coverage depends on your plan, so call us and we’ll check it before your visit. We bill your insurance and track your claim.",
+  notListed: {
+    title: "Don’t see your plan?",
+    text: "We work with many more PPO plans. Call and we’ll check your coverage.",
+  },
+  panel: {
+    eyebrow: "Affordability",
+    title: "Care within reach",
+    lead: "Three ways to pay for your care.",
+  },
   cards: [
     {
       title: "Dental insurance",
-      text: "We’re in-network with many PPO plans. Coverage depends on your plan, so call us to check it before your visit. We bill your insurance and track your claim.",
-      note: `The ${OFFER.price} special is for patients without insurance. You can still use the form: choose “I have insurance.”`,
+      text: "We’re in-network with many PPO plans, and we bill your insurance for you.",
+      note: `The $${OFFER.price} special is for patients without insurance. You can still use the form: choose “Insured.”`,
     },
     {
-      title: "No insurance",
+      title: "No insurance? No problem.",
       text: `Start with the $${OFFER.price} new patient visit. After that, our membership plan covers 2 cleanings, 2 exams, routine X-rays and an emergency exam for $269 a year.`,
       note: "Kids 13 and under: $212 a year.",
     },
@@ -144,14 +169,24 @@ export const insurance = {
       note: "Ask our team which option suits your plan.",
     },
   ],
-  logosLabel: "In-network with many PPO plans, including",
+};
+
+/** Navy band, laid out like the Hampton page’s offer band. */
+export const offerBand = {
+  tag: "New-patient special",
+  title: "Exam + X-rays + cleaning",
+  text: "Everything for a healthy start in one visit. You get a plan with prices before any treatment, and nothing extra is done without your OK.",
 };
 
 export const booking = {
   title: `Request your $${OFFER.price} visit`,
-  lead: "Fill in this short form and we’ll call you to pick a time. New patients are usually seen within a week.",
-  alt: "Rather call or text? We answer texts during office hours at",
   privacy: "We only use your details to call you about your visit.",
+};
+
+/** Call / text / hours section (the form itself lives in the hero and the pop-up). */
+export const contact = {
+  title: "Rather call or text?",
+  lead: "Ask a question or book by phone. We answer texts during office hours at",
 };
 
 export const faqs = {
@@ -163,7 +198,7 @@ export const faqs = {
     },
     {
       q: "What if I need a deep cleaning?",
-      a: `Dr. Dudhat shows you why and gives you the price before anything is done. A deep cleaning isn’t part of the ${OFFER.price} visit. You can book it for another day.`,
+      a: `Dr. Dudhat shows you why and gives you the price before anything is done. A deep cleaning isn’t part of the $${OFFER.price} visit. You can book it for another day.`,
     },
     {
       q: "I have dental insurance. Can I still come?",
@@ -189,7 +224,7 @@ export const faqs = {
 };
 
 export const finalCta = {
-  title: `${OFFER.price} exam, X-rays and cleaning with Dr. Dudhat`,
+  title: `$${OFFER.price} exam, X-rays and cleaning with Dr. Dudhat`,
   text: "For new patients without dental insurance. Send the short form and we’ll call you to pick a time. New patients are usually seen within a week.",
 };
 

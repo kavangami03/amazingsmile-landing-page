@@ -15,7 +15,7 @@ export const insuranceOptions = [
     value: "none",
     label: "No insurance",
     short: "No insurance",
-    hint: `I want the ${OFFER.price} special`,
+    hint: `I want the $${OFFER.price} special`,
   },
   { value: "ppo", label: "I have insurance", short: "Insured", hint: null },
   { value: "unsure", label: "Not sure", short: "Not sure", hint: null },
