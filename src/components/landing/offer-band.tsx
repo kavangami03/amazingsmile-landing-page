@@ -31,7 +31,7 @@ export function OfferBand() {
             data-request-modal
             data-track="cta_click"
             data-track-place="offer-band"
-            className="max-bp480:w-full mt-8 inline-flex min-h-14 items-center justify-center gap-2 rounded-btn bg-primary px-8 text-lead font-semibold text-on-primary transition-colors hover:bg-primary-hover [&_svg]:size-5"
+            className="mt-8 inline-flex min-h-14 items-center justify-center gap-2 rounded-btn bg-primary px-8 text-lead font-semibold text-on-primary transition-colors hover:bg-primary-hover max-bp481:w-full [&_svg]:size-5"
           >
             {OFFER.cta} <ArrowRight aria-hidden />
           </a>

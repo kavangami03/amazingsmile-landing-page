@@ -14,10 +14,10 @@ export const insuranceOptions = [
   {
     value: "none",
     label: "No insurance",
-    short: "No insurance",
+    short: "No",
     hint: `I want the $${OFFER.price} special`,
   },
-  { value: "ppo", label: "I have insurance", short: "Insured", hint: null },
+  { value: "ppo", label: "I have insurance", short: "Yes", hint: null },
   { value: "unsure", label: "Not sure", short: "Not sure", hint: null },
 ] as const;
 
@@ -29,7 +29,7 @@ export const timeOptions = [
 
 export const fieldLimits = { name: 80, phone: 25, email: 120 } as const;
 
-export type FieldName = "name" | "phone" | "email" | "insurance" | "time";
+export type FieldName = "name" | "phone" | "email" | "insurance" | "time" | "consent";
 export type FieldErrors = Partial<Record<FieldName, string>>;
 
 export type LeadState =
@@ -62,6 +62,9 @@ export function emailError(value: string) {
   return value && !EMAIL.test(value) ? "Please check your email address." : undefined;
 }
 
+/** The privacy policy + terms tick box (client request, 11 Dec). Never pre-ticked. */
+export const CONSENT_ERROR = "Please tick the box to agree before sending.";
+
 export function validateLead(data: FormData) {
   const errors: FieldErrors = {};
   const name = line(data, "name", fieldLimits.name);
@@ -69,6 +72,7 @@ export function validateLead(data: FormData) {
   const email = line(data, "email", fieldLimits.email);
   const insurance = line(data, "insurance", 20);
   const time = line(data, "time", 20);
+  const consent = line(data, "consent", 5) === "yes";
 
   const n = nameError(name);
   const p = phoneError(phone);
@@ -77,16 +81,19 @@ export function validateLead(data: FormData) {
   if (p) errors.phone = p;
   if (e) errors.email = e;
   const insuranceOption = insuranceOptions.find((option) => option.value === insurance);
-  if (!insuranceOption) errors.insurance = "Please choose one.";
+  // Optional: the short form (hero, pop-up) no longer asks. A value, when sent, must be valid.
+  if (insurance && !insuranceOption) errors.insurance = "Please choose one.";
   const timeOption = timeOptions.find((option) => option.value === time);
   if (time && !timeOption) errors.time = "Please choose a time.";
+  if (!consent) errors.consent = CONSENT_ERROR;
 
   const fields: [string, string][] = [
     ["Name", name],
     ["Phone", phone],
     ["Email", email || "Not given"],
-    ["Dental insurance", insuranceOption?.label ?? ""],
+    ["Dental insurance", insuranceOption?.label ?? "Not asked (short form)"],
     ["Best time to call", timeOption?.label ?? "Not given"],
+    ["Agreed to privacy policy and terms", consent ? "Yes" : "No"],
   ];
 
   return { errors, fields, insurance: insuranceOption?.value };

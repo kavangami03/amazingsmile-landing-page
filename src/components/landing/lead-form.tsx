@@ -17,6 +17,7 @@ import { OFFER } from "@/config/offer";
 import { practice } from "@/config/site";
 import { submitLead } from "@/lib/lead";
 import {
+  CONSENT_ERROR,
   emailError,
   fieldLimits,
   insuranceOptions,
@@ -32,19 +33,20 @@ import { LEAD_FLAG } from "@/lib/track";
 import { cn } from "@/lib/utils";
 
 const inputClass =
-  "block min-h-[var(--field-h)] w-full rounded-[0.875rem] border border-line bg-canvas px-4 text-[1.0625rem] text-ink shadow-[inset_0_1px_2px_rgb(14_24_56/0.04)] transition-colors placeholder:text-muted/70 hover:border-gray-200 focus:border-ring focus:outline-2 focus:outline-offset-0 focus:outline-ring aria-[invalid=true]:border-danger";
+  "block min-h-[var(--field-h)] w-full rounded-[0.875rem] border border-line bg-canvas px-4 text-[1.0625rem] text-ink shadow-[inset_0_1px_2px_rgb(14_24_56/0.04)] transition-colors placeholder:text-muted hover:border-gray-200 focus:border-ring focus:outline-2 focus:outline-offset-0 focus:outline-ring aria-[invalid=true]:border-danger";
 
 const initial: LeadState = { status: "idle" };
 const noSubscribe = () => () => {};
 
 /**
- * New-patient request form. Phone-first: labels above fields, the right keyboard and
+ * New-patient request form. Phone-first: placeholder-only fields (labels kept for screen readers; client request, 11 Dec), the right keyboard and
  * autofill for each field, checks when you leave a field (not while typing), and inputs
  * ≥16px so iOS never zooms. Values are controlled, so nothing is lost when the server sends
  * an error back.
  * - "full" (the #book section): name, phone, optional email, insurance cards, best time.
- * - "compact" (the pop-up): name, phone and insurance as three one-tap buttons. Email and
- *   best time are optional, so the server accepts the request without them.
+ * - "compact" (hero and pop-up): name, phone and optional email; no insurance question
+ *   (client request, 11 Dec), so the line under the button says who the $99 is for. The
+ *   server accepts a request without insurance or best time.
  * Field ids come from useId, so both forms can live on the same page.
  */
 export function LeadForm({
@@ -62,6 +64,7 @@ export function LeadForm({
   const [state, action, pending] = useActionState(submitLead, initial);
   const [values, setValues] = useState({ name: "", phone: "", email: "", insurance: "", time: "" });
   const [touched, setTouched] = useState<FieldErrors>({});
+  const [consent, setConsent] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
 
   // Which ad brought this visitor (UTM tags on the ad link). Goes only to the practice inbox.
@@ -120,7 +123,8 @@ export function LeadForm({
       name: nameError(values.name.trim()),
       phone: phoneError(values.phone.trim()),
       email: emailError(values.email.trim()),
-      insurance: values.insurance ? undefined : "Please choose one.",
+      insurance: compact || values.insurance ? undefined : "Please choose one.",
+      consent: consent ? undefined : CONSENT_ERROR,
     };
     const first = (Object.keys(found) as FieldName[]).find((key) => found[key]);
     if (!first) return;
@@ -142,7 +146,7 @@ export function LeadForm({
       aria-describedby={noteId}
     >
       <div>
-        <label htmlFor={id("name")} className="mb-2 block font-semibold text-ink">
+        <label htmlFor={id("name")} className="sr-only">
           Your name
         </label>
         <input
@@ -150,6 +154,7 @@ export function LeadForm({
           name="name"
           type="text"
           autoComplete="name"
+          placeholder="Your name"
           autoCapitalize="words"
           enterKeyHint="next"
           maxLength={fieldLimits.name}
@@ -165,7 +170,7 @@ export function LeadForm({
       </div>
 
       <div>
-        <label htmlFor={id("phone")} className="mb-2 block font-semibold text-ink">
+        <label htmlFor={id("phone")} className="sr-only">
           Mobile phone
         </label>
         <input
@@ -174,6 +179,7 @@ export function LeadForm({
           type="tel"
           inputMode="tel"
           autoComplete="tel"
+          placeholder="Mobile phone"
           enterKeyHint="next"
           maxLength={fieldLimits.phone}
           required
@@ -187,54 +193,37 @@ export function LeadForm({
         <FieldError id={id("phone-error")} message={errors.phone} />
       </div>
 
-      {!compact && (
-        <div>
-          <label htmlFor={id("email")} className="mb-2 block font-semibold text-ink">
-            Email <span className="font-normal text-muted">(optional)</span>
-          </label>
-          <input
-            id={id("email")}
-            name="email"
-            type="email"
-            inputMode="email"
-            autoComplete="email"
-            autoCapitalize="off"
-            spellCheck={false}
-            enterKeyHint="next"
-            maxLength={fieldLimits.email}
-            value={values.email}
-            onChange={(e) => set("email", e.target.value)}
-            onBlur={onBlur}
-            aria-invalid={Boolean(errors.email)}
-            aria-describedby={describedBy("email")}
-            className={inputClass}
-          />
-          <FieldError id={id("email-error")} message={errors.email} />
-        </div>
-      )}
+      <div>
+        <label htmlFor={id("email")} className="sr-only">
+          Email (optional)
+        </label>
+        <input
+          id={id("email")}
+          name="email"
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          placeholder="Email (optional)"
+          autoCapitalize="off"
+          spellCheck={false}
+          enterKeyHint="next"
+          maxLength={fieldLimits.email}
+          value={values.email}
+          onChange={(e) => set("email", e.target.value)}
+          onBlur={onBlur}
+          aria-invalid={Boolean(errors.email)}
+          aria-describedby={describedBy("email")}
+          className={inputClass}
+        />
+        <FieldError id={id("email-error")} message={errors.email} />
+      </div>
 
-      <fieldset aria-describedby={describedBy("insurance")}>
-        <legend className="mb-2 font-semibold text-ink">Do you have dental insurance?</legend>
-        {compact ? (
-          <div className="grid grid-cols-3 gap-2">
-            {insuranceOptions.map((option) => (
-              <label
-                key={option.value}
-                className="flex min-h-12 cursor-pointer items-center justify-center rounded-[0.875rem] border border-line bg-canvas px-2 text-center leading-tight font-medium text-ink transition-colors hover:border-gray-200 has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-on-primary has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring"
-              >
-                <input
-                  type="radio"
-                  name="insurance"
-                  value={option.value}
-                  checked={values.insurance === option.value}
-                  onChange={(e) => set("insurance", e.target.value)}
-                  className="sr-only"
-                />
-                {option.short}
-              </label>
-            ))}
-          </div>
-        ) : (
+      {/* Insurance question: full form only. The short form (hero, pop-up) dropped it on
+          11 Dec (client request); the eligibility line under its button says who the $99 is for. */}
+      {!compact && (
+        <fieldset aria-describedby={describedBy("insurance")}>
+          <legend className="mb-2 font-semibold text-ink">Do you have dental insurance?</legend>
+
           <div className="grid gap-2.5">
             {insuranceOptions.map((option) => (
               <label
@@ -256,12 +245,9 @@ export function LeadForm({
               </label>
             ))}
           </div>
-        )}
-        {compact && (
-          <p className="mt-1.5 type-small">No insurance? You get the ${OFFER.price} special.</p>
-        )}
-        <FieldError id={id("insurance-error")} message={errors.insurance} />
-      </fieldset>
+          <FieldError id={id("insurance-error")} message={errors.insurance} />
+        </fieldset>
+      )}
 
       {!compact && (
         <fieldset>
@@ -298,6 +284,39 @@ export function LeadForm({
       {AD_PARAMS.map((key) => (
         <input key={key} type="hidden" name={key} value={adSource[key] ?? ""} />
       ))}
+
+      {/* Privacy policy + terms consent: required, never pre-ticked */}
+      <div>
+        <label className="flex cursor-pointer items-start gap-3 text-copy">
+          <input
+            type="checkbox"
+            name="consent"
+            value="yes"
+            required
+            checked={consent}
+            onChange={(e) => {
+              setConsent(e.currentTarget.checked);
+              if (e.currentTarget.checked && errors.consent)
+                setTouched((prev) => ({ ...prev, consent: undefined }));
+            }}
+            aria-invalid={Boolean(errors.consent)}
+            aria-describedby={describedBy("consent")}
+            className="mt-0.5 size-5 shrink-0 cursor-pointer rounded accent-primary"
+          />
+          <span className="leading-snug">
+            I agree to the{" "}
+            <a href={practice.links.privacy} target="_blank" rel="noopener" className="link">
+              Privacy Policy
+            </a>{" "}
+            and{" "}
+            <a href="/terms" target="_blank" className="link">
+              Terms &amp; Conditions
+            </a>
+            .
+          </span>
+        </label>
+        <FieldError id={id("consent-error")} message={errors.consent} />
+      </div>
 
       {state.status === "error" && (
         <p
@@ -336,6 +355,12 @@ export function LeadForm({
         )}
       </button>
       <p className="-mt-2 text-center type-small">
+        {compact && (
+          <>
+            {OFFER.eligibility}
+            <br />
+          </>
+        )}
         No payment online. We call you to pick a day and time.
       </p>
       <p aria-live="polite" className="sr-only">

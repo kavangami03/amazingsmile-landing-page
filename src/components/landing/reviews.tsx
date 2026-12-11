@@ -1,72 +1,109 @@
 import { ExternalLink } from "lucide-react";
 import { reviews } from "@/config/landing";
 import { practice } from "@/config/site";
-import { StarRow } from "./rating";
+import { cn } from "@/lib/utils";
+import { GoogleG, StarRow } from "./rating";
+
+/** Initial-letter avatars, like Google shows for reviewers without a photo. */
+const avatarTones = ["bg-brand-800", "bg-accent-700", "bg-brand-600", "bg-accent-800"];
+
+type Review = (typeof reviews.items)[number];
+
+function ReviewCard({ review, index }: { review: Review; index: number }) {
+  return (
+    <li className="flex w-[22rem] shrink-0 max-bp481:w-[17.5rem]">
+      <figure className="flex w-full flex-col rounded-card border border-line bg-canvas p-5 shadow-card">
+        <figcaption className="flex items-center gap-3">
+          <span
+            aria-hidden
+            className={cn(
+              "grid size-10 shrink-0 place-items-center rounded-full font-semibold text-on-primary",
+              avatarTones[index % avatarTones.length],
+            )}
+          >
+            {review.name.charAt(0)}
+          </span>
+          <span className="min-w-0 flex-1 leading-tight">
+            <span className="block truncate font-semibold text-ink">{review.name}</span>
+            <span className="block type-small text-muted">Google review</span>
+          </span>
+          <GoogleG className="size-5" />
+        </figcaption>
+        <StarRow className="mt-4 text-body" />
+        <blockquote className="mt-2 type-body text-copy">
+          <p>&ldquo;{review.quote}&rdquo;</p>
+        </blockquote>
+      </figure>
+    </li>
+  );
+}
 
 /**
- * PROVE (volume). One graphic idea: the oversized 4.8. Real Google reviews, verbatim, in a
- * swipe row on phones (scroll-snap, no JS, next card peeks so people know to swipe) and a
- * 2×2 grid on desktop. The rating links to the Google listing so it can be checked.
+ * PROVE (volume), as a Google-style reviews widget (client request, 11 Dec): a Google summary
+ * card (G, 4.8, stars, review count, link to the listing) and the real Google reviews,
+ * verbatim, in a strip that moves on its own (CSS only, transform). It pauses on hover and
+ * focus; with reduced motion it stops and becomes a swipe row. The second copy of the list
+ * only closes the loop, so it is hidden from screen readers.
  */
 export function Reviews() {
   const { rating, count } = practice.googleRating;
 
   return (
-    <section aria-labelledby="reviews-title" className="border-y border-line bg-canvas section-sm">
-      <div className="container-site grid grid-cols-12 gap-x-grid gap-y-8">
-        <div className="col-span-4 max-bp1200:col-span-12 max-bp1200:flex max-bp1200:flex-wrap max-bp1200:items-end max-bp1200:justify-between max-bp1200:gap-6">
-          <div>
-            <h2 id="reviews-title" className="type-h3 text-balance">
-              {reviews.title}
-            </h2>
-            <p className="mt-5 flex items-end gap-4">
-              <span className="font-display text-[clamp(4rem,3rem+5vw,8.5rem)] leading-[0.85] font-bold tracking-[-0.04em] text-ink tabular-nums">
+    <section
+      aria-labelledby="reviews-title"
+      className="overflow-x-clip border-y border-line bg-surface section-sm"
+    >
+      <div className="container-site flex flex-wrap items-end justify-between gap-x-grid gap-y-6">
+        <div className="max-w-[34rem]">
+          <p className="type-eyebrow">Google reviews</p>
+          <h2 id="reviews-title" className="mt-3 type-h3 text-balance">
+            {reviews.title}
+          </h2>
+        </div>
+
+        {/* Summary card, laid out like Google's own rating widget */}
+        <div className="flex items-center gap-4 rounded-card border border-line bg-canvas py-4 pr-4 pl-5 shadow-card max-bp576:w-full max-bp390:flex-wrap">
+          <GoogleG className="size-9" />
+          <div className="leading-tight">
+            <p className="font-semibold text-ink">Google rating</p>
+            <p className="mt-1 flex items-center gap-2">
+              <span className="font-display text-h3 leading-none font-bold text-ink tabular-nums">
                 {rating}
               </span>
-              <span className="pb-1">
-                <StarRow className="text-h5" />
-                <span className="mt-1 block text-copy">
-                  from <strong className="font-semibold text-ink tabular-nums">{count}</strong>{" "}
-                  reviews
-                </span>
-              </span>
+              <StarRow className="text-lead" />
+            </p>
+            <p className="mt-1 type-small text-copy">
+              Based on <span className="tabular-nums">{count}</span> reviews
             </p>
           </div>
           <a
             href={practice.links.googleListing}
             target="_blank"
             rel="noopener"
-            className="mt-6 inline-flex min-h-11 items-center gap-2 font-semibold link max-bp1200:mt-0 [&_svg]:size-4"
+            data-track="cta_click"
+            data-track-place="reviews-google"
+            className="ml-auto inline-flex min-h-11 items-center gap-2 rounded-btn border border-line px-4 font-semibold whitespace-nowrap text-ink transition-colors hover:border-ink max-bp390:ml-0 max-bp390:w-full max-bp390:justify-center [&_svg]:size-4"
           >
-            Read them on Google <ExternalLink aria-hidden />
-            <span className="sr-only">(opens in a new tab)</span>
+            See all <ExternalLink aria-hidden />
+            <span className="sr-only">Google reviews (opens in a new tab)</span>
           </a>
         </div>
+      </div>
 
-        <ul
-          aria-label="Patient reviews"
-          // Scrolls sideways on phones, so keyboard users must be able to focus it
-          tabIndex={0}
-          className="col-span-8 no-scrollbar grid grid-cols-2 gap-4 max-bp1200:col-span-12 max-bp768:-mx-[var(--spacing-gutter)] max-bp768:flex max-bp768:snap-x max-bp768:snap-mandatory max-bp768:scroll-px-[var(--spacing-gutter)] max-bp768:overflow-x-auto max-bp768:px-[var(--spacing-gutter)] max-bp768:pb-2"
-        >
-          {reviews.items.map((review) => (
-            <li
-              key={review.name}
-              className="flex flex-col rounded-card border border-line bg-surface p-6 max-bp768:w-[82%] max-bp768:shrink-0 max-bp768:snap-start"
-            >
-              <figure className="flex h-full flex-col">
-                <StarRow className="text-body" />
-                <blockquote className="mt-3 flex-1 text-body leading-relaxed text-copy">
-                  <p>&ldquo;{review.quote}&rdquo;</p>
-                </blockquote>
-                <figcaption className="mt-4 border-t border-line pt-3 text-small">
-                  <span className="font-semibold text-ink">{review.name}</span>
-                  <span className="text-muted"> · Google review</span>
-                </figcaption>
-              </figure>
-            </li>
-          ))}
-        </ul>
+      {/* Moving strip, full width. Reduced motion: no movement, swipe instead. */}
+      <div className="group mt-10 no-scrollbar overflow-hidden motion-reduce:overflow-x-auto max-bp768:mt-8">
+        <div className="flex w-max animate-marquee [animation-duration:80s] group-focus-within:[animation-play-state:paused] group-hover:[animation-play-state:paused] motion-reduce:animate-none motion-reduce:px-[var(--spacing-gutter)] max-bp768:[animation-duration:60s]">
+          <ul aria-label="Patient reviews from Google" className="flex gap-4 pr-4">
+            {reviews.items.map((review, i) => (
+              <ReviewCard key={review.name} review={review} index={i} />
+            ))}
+          </ul>
+          <ul aria-hidden className="flex gap-4 pr-4 motion-reduce:hidden">
+            {reviews.items.map((review, i) => (
+              <ReviewCard key={review.name} review={review} index={i} />
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   );

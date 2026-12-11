@@ -20,9 +20,11 @@ const phone = practice.phone.display;
  */
 export const hero = {
   eyebrow: "New patients · Bensalem, PA",
-  title: { offer: "New Patient Special:", price: `$${OFFER.price}` },
+  /** H1, “The $99 Smile Reset” (client asked for a bolder line, 11 Dec). Match the Meta ad headline. */
+  title: { before: "The", price: `$${OFFER.price}`, after: "Smile Reset" },
+  /** Phones only, under the H1 (the pill and lead are hidden there): what the $99 buys. */
+  sub: "Exam + X-rays + cleaning, all in one visit.",
   pill: "Exam, X-rays & cleaning in one visit.",
-  formLead: "We’ll call you to pick a time. New patients are usually seen within a week.",
   /** Under the form: what the visit includes (confirmed facts only) */
   included: [
     "A full new-patient exam with Dr. Dudhat",
@@ -33,7 +35,6 @@ export const hero = {
   lead: "For new patients without dental insurance. See Dr. Keyur Dudhat and get a plan with prices before any treatment. Nothing extra is done without your OK.",
   insuranceNote: "Have dental insurance? We’re in-network with many PPO plans.",
   insuranceLink: "See how it works.",
-  dentistCard: { name: "Dr. Keyur Dudhat, DMD", note: "Your dentist" },
 };
 
 /**
@@ -64,6 +65,25 @@ export const reviews = {
       quote:
         "Smiles all around. Friendly staff, professional caring hygienist and doctor, and a beautiful, clean office.",
       name: "Susan Harder",
+    },
+    {
+      quote:
+        "Great experience here. Everyone is really friendly and the office is super clean. They make you feel comfortable and take good care of you. Definitely recommend!",
+      name: "Anjali Davara",
+    },
+    {
+      quote:
+        "I had an absolutely good experience at this dental office. The staff were incredibly welcoming, the environment was comfortable and modern, and everything about the visit was just top-notch. Highly recommend.",
+      name: "Renee Vento",
+    },
+    {
+      quote:
+        "Husband, daughter, and myself have all had pleasant experiences here. Always able to get an emergency appt (if needed). Very patient with my 10yo. Everyone in the office is super friendly and always welcoming.",
+      name: "Emily Bernstein",
+    },
+    {
+      quote: "We absolutely come there for the hygienist, Erin! She always goes above and beyond.",
+      name: "Kristy Loteckie",
     },
   ],
 };
@@ -156,7 +176,7 @@ export const insurance = {
     {
       title: "Dental insurance",
       text: "We’re in-network with many PPO plans, and we bill your insurance for you.",
-      note: `The $${OFFER.price} special is for patients without insurance. You can still use the form: choose “Insured.”`,
+      note: `The $${OFFER.price} special is for patients without insurance. You can still use the form: answer “Yes” to the insurance question.`,
     },
     {
       title: "No insurance? No problem.",

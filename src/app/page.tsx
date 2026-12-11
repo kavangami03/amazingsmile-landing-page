@@ -14,8 +14,8 @@ import { Steps } from "@/components/landing/steps";
 
 /**
  * New-patient landing page for Meta (Facebook/Instagram) ads. Price-led hero with the short
- * form in it (#book), laid out like the Hampton Family Dental new-patient page; then proof,
- * the offer, the steps, a call/text section, the sections that answer objections, the offer
+ * form in it (#book), laid out like the Hampton Family Dental new-patient page; then Google
+ * reviews, Dr. Dudhat, the FAQ and insurance (client requests, 11 Dec), the offer, the steps, a call/text section, the sections that answer objections, the offer
  * band and one more call to book. Every "Request" button opens the pop-up form (RequestModal),
  * and falls back to jumping to #book without JavaScript.
  */
@@ -24,14 +24,14 @@ export default function LandingPage() {
     <>
       <Hero />
       <Reviews />
+      <Doctor />
+      <Faq />
+      <Insurance />
       <Offer />
       <Steps />
       <Contact />
-      <Doctor />
       <Comfort />
-      <Insurance />
       <OfferBand />
-      <Faq />
       <FinalCta />
       <StickyBar />
       <RequestModal />

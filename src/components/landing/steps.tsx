@@ -5,8 +5,9 @@ import { steps } from "@/config/landing";
  * hairline rail. Four columns on desktop, two on tablets, a vertical timeline on phones.
  */
 export function Steps() {
+  // Hidden on phones (client request, 11 Dec): the form and the hero already explain it.
   return (
-    <section aria-labelledby="steps-title" className="bg-canvas section">
+    <section aria-labelledby="steps-title" className="bg-canvas section max-bp768:hidden">
       <div className="container-site">
         <h2 id="steps-title" className="max-w-[20ch] type-h2 text-balance">
           {steps.title}

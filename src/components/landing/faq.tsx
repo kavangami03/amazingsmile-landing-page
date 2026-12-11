@@ -8,9 +8,9 @@ import { practice } from "@/config/site";
  */
 export function Faq() {
   return (
-    <section aria-labelledby="faq-title" className="bg-surface section">
+    <section aria-labelledby="faq-title" className="bg-surface section max-bp768:py-10">
       <div className="container-site grid grid-cols-12 items-start gap-x-grid gap-y-8">
-        <div className="sticky top-8 col-span-4 max-bp992:static max-bp992:col-span-12">
+        <div className="sticky top-[calc(var(--spacing-header)+2rem)] col-span-4 max-bp992:static max-bp992:col-span-12">
           <h2 id="faq-title" className="type-h2 text-balance">
             {faqs.title}
           </h2>

@@ -11,8 +11,9 @@ import { images } from "@/config/images";
 export function Comfort() {
   const photo = images.reviewsHero;
 
+  // Hidden on phones (client request, 11 Dec), to keep the phone page short.
   return (
-    <section aria-labelledby="comfort-title" className="section theme-dark">
+    <section aria-labelledby="comfort-title" className="section theme-dark max-bp768:hidden">
       <div className="container-site grid grid-cols-12 items-center gap-x-grid gap-y-10">
         {photo.src && (
           <div

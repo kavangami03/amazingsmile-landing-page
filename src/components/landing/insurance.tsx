@@ -40,8 +40,13 @@ function CarrierCell({ carrier, marquee = false }: { carrier: Logo; marquee?: bo
 export function Insurance() {
   const logos = carrierLogos.slice(0, 12);
 
+  // Follows the FAQ on the same surface, so no top padding: the FAQ's bottom padding is the gap.
   return (
-    <section id="insurance" aria-labelledby="insurance-title" className="bg-surface section">
+    <section
+      id="insurance"
+      aria-labelledby="insurance-title"
+      className="bg-surface section pt-0 max-bp768:pb-10"
+    >
       <div className="container-site">
         <div className="max-w-[46rem]">
           <p className="type-eyebrow">{insurance.eyebrow}</p>
@@ -100,35 +105,37 @@ export function Insurance() {
           </span>
         </a>
 
-        {/* Care within reach */}
-        <div className="mt-[clamp(3rem,2rem+3vw,4.5rem)] rounded-[1.75rem] border border-line bg-canvas p-[clamp(1.25rem,0.6rem+2.4vw,3rem)] shadow-card">
+        {/* Care within reach. Phones (client request, 11 Dec): no outer frame, tighter cards. */}
+        <div className="mt-[clamp(3rem,2rem+3vw,4.5rem)] rounded-[1.75rem] border border-line bg-canvas p-[clamp(1.25rem,0.6rem+2.4vw,3rem)] shadow-card max-bp768:mt-10 max-bp768:rounded-none max-bp768:border-0 max-bp768:bg-transparent max-bp768:p-0 max-bp768:shadow-none">
           <div className="mx-auto max-w-[38rem] text-center">
-            <p className="inline-flex items-center gap-2 rounded-full bg-accent-100 px-3 py-1.5 type-eyebrow">
+            <p className="inline-flex items-center gap-2 rounded-full bg-accent-100 px-3 py-1.5 type-eyebrow max-bp768:hidden">
               <span aria-hidden className="size-1.5 rounded-full bg-link" />
               {insurance.panel.eyebrow}
             </p>
-            <h3 className="mt-4 type-h2 text-balance">{insurance.panel.title}</h3>
-            <p className="mt-3 type-body">{insurance.panel.lead}</p>
+            <h3 className="mt-4 type-h2 text-balance max-bp768:mt-0 max-bp768:type-h3">
+              {insurance.panel.title}
+            </h3>
+            <p className="mt-3 type-body max-bp768:mt-1.5">{insurance.panel.lead}</p>
           </div>
 
-          <ul className="mt-8 grid grid-cols-3 gap-4 max-bp1200:grid-cols-1">
+          <ul className="mt-8 grid grid-cols-3 gap-4 max-bp1200:grid-cols-1 max-bp768:mt-5 max-bp768:gap-3">
             {insurance.cards.map((card, i) => {
               const Icon = icons[i];
               return (
                 <li
                   key={card.title}
-                  className="flex gap-4 rounded-[1.25rem] border border-line bg-surface p-6 max-bp576:p-5"
+                  className="flex gap-4 rounded-[1.25rem] border border-line bg-surface p-6 max-bp768:gap-3 max-bp768:bg-canvas max-bp768:p-4"
                 >
                   <span
                     aria-hidden
-                    className="inline-flex size-11 shrink-0 items-center justify-center rounded-[0.875rem] bg-canvas text-link ring-1 ring-line [&_svg]:size-5"
+                    className="inline-flex size-11 shrink-0 items-center justify-center rounded-[0.875rem] bg-canvas text-link ring-1 ring-line max-bp768:size-9 max-bp768:bg-accent-100 max-bp768:ring-0 [&_svg]:size-5 max-bp768:[&_svg]:size-4.5"
                   >
                     <Icon />
                   </span>
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <h4 className="type-h4">{card.title}</h4>
-                    <p className="mt-2 max-w-[62ch] flex-1 type-body">{card.text}</p>
-                    <p className="mt-4 border-t border-line pt-3 text-small font-semibold text-ink max-bp768:text-body">
+                    <h4 className="type-h4 max-bp768:text-lead">{card.title}</h4>
+                    <p className="mt-2 max-w-[62ch] flex-1 type-body max-bp768:mt-1">{card.text}</p>
+                    <p className="mt-4 border-t border-line pt-3 text-small font-semibold text-ink max-bp768:mt-2.5 max-bp768:pt-2.5 max-bp768:text-body max-bp768:font-medium">
                       {card.note}
                     </p>
                   </div>

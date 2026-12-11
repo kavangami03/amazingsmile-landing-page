@@ -72,7 +72,7 @@
   --color-success: #1f7a4d;
   --color-warning: #b45309;
   --color-danger: #b42318;
-  --color-star: #b7791f; /* Google-style review stars (decorative; 3.4:1 on white) */
+  --color-star: #fbbc04; /* Google’s own review-star yellow (client request, 11 Dec). Decorative: the rating is always in text beside it */
 }
 
 @theme {
@@ -176,6 +176,19 @@
       transform: translateX(-50%);
     }
   }
+
+  /* Call-button pulse: a ring grows and fades, then rests (transform + opacity only). */
+  @keyframes pulse-ring {
+    0% {
+      transform: scale(1);
+      opacity: 0.55;
+    }
+    60%,
+    100% {
+      transform: scale(var(--pulse-x, 1.18), var(--pulse-y, 1.6));
+      opacity: 0;
+    }
+  }
 }
 
 /* ==========================================================================
@@ -185,8 +198,13 @@
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
-    /* The header is not sticky on the landing page, so anchors only need a little air */
-    scroll-padding-top: 1rem;
+    /* The header is sticky: anchor jumps clear its height (4.5rem, 4rem on phones) + air.
+       SmoothScroll reads this value for its glides too. */
+    scroll-padding-top: calc(var(--spacing-header) + 1rem);
+
+    @media (max-width: 767px) {
+      scroll-padding-top: 5rem;
+    }
     color-scheme: light;
   }
 
@@ -313,6 +331,11 @@
 }
 @utility section {
   padding-block: var(--spacing-section);
+
+  /* Phones: tighter rhythm (client request, 11 Dec: “too much unused space”) */
+  @media (max-width: 767px) {
+    padding-block: 2.75rem;
+  }
 }
 @utility section-sm {
   padding-block: var(--spacing-section-sm);
@@ -515,5 +538,36 @@
     width: max(100%, 44px);
     height: max(100%, 44px);
     transform: translate(-50%, -50%);
+  }
+}
+
+/* Pulsing ring behind a call button, to draw the eye (header). Two rings, offset by half
+   a cycle. Respects reduced motion (stops). Set --pulse-x / --pulse-y for round buttons. */
+@utility pulse-ring {
+  position: relative;
+  isolation: isolate;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--color-primary);
+    pointer-events: none;
+    animation: pulse-ring 2.4s var(--ease-out-quint) infinite;
+  }
+
+  &::after {
+    animation-delay: 1.2s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::before,
+    &::after {
+      animation: none;
+      opacity: 0;
+    }
   }
 }

@@ -13,7 +13,7 @@ export function FinalCta() {
   return (
     <section
       aria-labelledby="final-title"
-      className="relative isolate overflow-hidden section theme-brand"
+      className="relative isolate overflow-hidden section theme-brand max-bp768:hidden"
     >
       <LineGrid size={56} className="opacity-60" />
       <div className="container-site grid grid-cols-12 items-end gap-x-grid gap-y-10">

@@ -62,7 +62,8 @@ export async function submitLead(_prev: LeadState, data: FormData): Promise<Lead
   const { subject, text, html } = buildLeadEmail({
     fields: [...fields, ["Came from", describeAdSource(data)]],
     offerName: OFFER.name,
-    wantsOffer: insurance === "none",
+    // The short form doesn't ask about insurance: those visitors came for the $99 offer
+    wantsOffer: insurance === "none" || insurance === undefined,
   });
   const email = fields.find(([label]) => label === "Email")?.[1];
 
